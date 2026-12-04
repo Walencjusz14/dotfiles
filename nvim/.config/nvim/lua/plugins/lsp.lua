@@ -121,21 +121,26 @@ return {
       "mason-org/mason.nvim",
       "neovim/nvim-lspconfig",
     },
-    opts = {
-      ensure_installed = {
-        "lua_ls",
-        "pyright",
-        "ts_ls",
-        "bashls",
-        "jsonls",
-        "yamlls",
-        "clangd",
-        "texlab",
-        "html",
-        "cssls",
-        "emmet_language_server",
-      },
+    opts = function()
+    local is_termux = vim.env.TERMUX_VERSION ~= nil
+
+    -- native binaries: Mason's builds don't run on Termux, use pkg there
+    local native = { "lua_ls", "clangd", "texlab" }
+    -- npm-based: Mason handles these fine everywhere (needs nodejs)
+    local npm = {
+      "pyright", "ts_ls", "bashls", "jsonls", "yamlls",
+      "html", "cssls", "emmet_language_server",
+    }
+
+    if is_termux then
+      vim.lsp.enable(native)  -- installed via pkg, found on PATH
+      return { ensure_installed = npm, automatic_enable = true }
+    end
+
+    return {
+      ensure_installed = vim.list_extend(vim.deepcopy(native), npm),
       automatic_enable = true,
-    },
+    }
+    end,
   },
 }
