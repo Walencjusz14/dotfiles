@@ -11,7 +11,7 @@ export LESS="-FRX"
 # User binaries first; only directories that exist; keep entries unique.
 typeset -U path PATH
 path=(~/.local/bin(N-/) ~/bin(N-/) $path)
-
+path+=("$HOME/go/bin")
 # ---- History ----
 HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
 HISTSIZE=50000

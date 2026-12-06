@@ -53,6 +53,16 @@ return {
         },
       })
 
+      -- Go
+      vim.lsp.config("gopls", {
+        settings = {
+          gopls = {
+            staticcheck = true,
+            analyses = {unusedparams = true},
+          },
+        },
+      })
+
       -- LaTeX
       vim.lsp.config("texlab", {
         settings = {
@@ -125,7 +135,7 @@ return {
     local is_termux = vim.env.TERMUX_VERSION ~= nil
 
     -- native binaries: Mason's builds don't run on Termux, use pkg there
-    local native = { "lua_ls", "clangd", "texlab" }
+    local native = { "lua_ls", "gopls", "clangd", "texlab" }
     -- npm-based: Mason handles these fine everywhere (needs nodejs)
     local npm = {
       "pyright", "ts_ls", "bashls", "jsonls", "yamlls",

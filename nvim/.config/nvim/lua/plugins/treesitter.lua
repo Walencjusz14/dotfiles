@@ -13,6 +13,9 @@ return {
       -- No "latex": vimtex handles TeX syntax itself.
       local parsers = {
         "bash",
+        "go",
+        "gomod",
+        "gosum",
         "bibtex",
         "c",
         "cpp",
