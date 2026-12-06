@@ -7,5 +7,9 @@ These are my dotfiles for:
 ## How to run them
 All you need is
 ```
-stow *
+stow */
+```
+or if you need individual configs (put any directory in dotfiles)
+```
+stow nvim
 ```
