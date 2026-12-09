@@ -33,3 +33,10 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.keymap.set("n", "<C-l>", "<C-w>l", { buffer = event.buf, desc = "Window right" })
   end,
 })
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    vim.opt_local.conceallevel = 2
+  end,
+})
