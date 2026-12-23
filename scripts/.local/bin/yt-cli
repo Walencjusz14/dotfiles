@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ------------------------------------------------------------
+# Dependency check
+# ------------------------------------------------------------
+for cmd in yt-dlp jq fzf chafa mpv curl; do
+    command -v "$cmd" >/dev/null 2>&1 || {
+        echo "Missing dependency: $cmd" >&2
+        exit 1
+    }
+done
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+query="${*:-}"
+if [[ -z "$query" ]]; then
+    read -rp "YouTube search: " query
+fi
+[[ -n "$query" ]] || { echo "No query given." >&2; exit 1; }
+
+# How many results to pull. yt-dlp handles paging internally.
+COUNT="${YT_COUNT:-80}"
+[[ "$COUNT" =~ ^[1-9][0-9]*$ ]] || { echo "YT_COUNT must be a positive integer." >&2; exit 1; }
+
+echo "Searching YouTube" >&2
+
+# ------------------------------------------------------------
+# Search via yt-dlp (no API key, no manual pagination/tokens)
+# --flat-playlist skips resolving each video's full metadata,
+# which keeps this fast even for larger result counts.
+# Errors from yt-dlp are kept and shown instead of being discarded.
+# ------------------------------------------------------------
+if ! yt-dlp \
+    --flat-playlist \
+    --dump-json \
+    --no-warnings \
+    "ytsearch${COUNT}:${query}" > "$tmp/raw.json" 2> "$tmp/err.log"; then
+    echo "yt-dlp failed:" >&2
+    cat "$tmp/err.log" >&2
+    exit 1
+fi
+
+jq -r '[(.id // ""), (.title // "")] | @tsv' "$tmp/raw.json" > "$tmp/results.tsv"
+
+if [[ ! -s "$tmp/results.tsv" ]]; then
+    echo "No results found." >&2
+    exit 1
+fi
+
+# ------------------------------------------------------------
+# fzf
+# ------------------------------------------------------------
+fzf \
+    --delimiter=$'\t' \
+    --with-shell='bash -c' \
+    --with-nth=2.. \
+    --layout=reverse \
+    --height=100% \
+    --border \
+    --header="YouTube: $query" \
+    --preview='vid=$(cut -f1 <<< {}); f=$(mktemp); if curl -fsSL "https://i.ytimg.com/vi/$vid/maxresdefault.jpg" -o "$f" 2>/dev/null || curl -fsSL "https://i.ytimg.com/vi/$vid/hqdefault.jpg" -o "$f" 2>/dev/null; then chafa --symbols block+border-solid --colors full --dither diffusion --size 45x20 "$f" 2>/dev/null || echo "Brak podglądu."; else echo "Brak podglądu."; fi; rm -f "$f"' \
+    --preview-window='right:40%' \
+    --bind='enter:become(mpv -- "https://www.youtube.com/watch?v="{1})' \
+    < "$tmp/results.tsv"
+
+exit 0
