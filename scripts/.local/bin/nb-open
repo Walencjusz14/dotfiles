@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Odtwarza wszystkie filmy ze strony w mpv.
+# Pierwszy format każdego filmu = obraz, pozostałe = dodatkowe ścieżki audio (# w mpv)
+set -euo pipefail
+
+args=()
+while IFS= read -r line; do
+  eval "item=($line)"
+  title="${item[0]}"
+  urls=("${item[@]:1}")
+  args+=(--{ --force-media-title="$title")
+  for a in "${urls[@]:1}"; do
+    args+=(--{ --force-media-title="$title" --aid=1)
+  done
+  args+=("${urls[0]}" --})
+done < <(yt-dlp -J "$1" | jq -r '(.entries // [.])[] | [.title] + [.formats[].url] | @sh')
+
+setsid -f mpv "${args[@]}" >/dev/null 2>&1

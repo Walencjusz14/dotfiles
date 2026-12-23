@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Odtwarza wszystkie filmy ze strony w mpv.
+# Pierwszy format każdego filmu = obraz + domyślny dźwięk,
+# pozostałe formaty = dodatkowe ścieżki audio (przełączanie: # w mpv).
+# Filmy na stronie = pozycje playlisty (przełączanie: < > w mpv).
+set -euo pipefail
+
+if [ $# -lt 1 ]; then
+  echo "Użycie: nb-video <adres>" >&2
+  exit 1
+fi
+
+args=()
+while IFS= read -r line; do
+  eval "item=($line)"
+  title="${item[0]}"
+  urls=("${item[@]:1}")
+  args+=(--{ --force-media-title="$title" --aid=1)
+  for a in "${urls[@]:1}"; do
+    args+=(--audio-file="$a")
+  done
+  args+=("${urls[0]}" --})
+done < <(yt-dlp -J "$1" | jq -r '(.entries // [.])[] | [.title] + [.formats[].url] | @sh')
+
+setsid -f mpv "${args[@]}" >/dev/null 2>&1

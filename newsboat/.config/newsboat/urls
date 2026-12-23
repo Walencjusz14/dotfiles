@@ -1,0 +1,33 @@
+# Newsboat – lista kanałów
+# Format: URL "tag" "~Wyświetlana nazwa"
+
+# --- Programowanie / backend ---
+https://go.dev/blog/feed.atom "dev" "go" "~Go Blog"
+https://golangweekly.com/rss/ "dev" "go" "~Golang Weekly"
+https://lobste.rs/rss "dev" "~Lobsters"
+https://hnrss.org/frontpage?points=300 "dev" "~Hacker News (300+ pkt)"
+https://jvns.ca/atom.xml "dev" "linux" "~Julia Evans"
+
+# --- Linux / self-hosting ---
+https://archlinux.org/feeds/news/ "linux" "~Arch Linux News"
+https://selfh.st/rss/ "linux" "selfhost" "~selfh.st"
+https://lwn.net/headlines/rss "linux" "~LWN.net"
+
+# --- Embedded / hardware ---
+https://interrupt.nordicsemi.com/feed.xml "embedded" "~Interrupt"
+https://hackaday.com/blog/feed/ "embedded" "hw" "~Hackaday"
+https://blog.prusa3d.com/feed/ "hw" "~Prusa Blog"
+
+# --- Bezpieczeństwo (PL) ---
+https://sekurak.pl/feed/ "security" "pl" "~Sekurak"
+https://niebezpiecznik.pl/feed/ "security" "pl" "~Niebezpiecznik"
+
+# --- Kariera ---
+https://newsletter.pragmaticengineer.com/feed "career" "~The Pragmatic Engineer"
+
+# --- Wiadomości ogólne ---
+https://www.polsatnews.pl/rss/polska.xml "news" "pl" "~Polsat News – Polska"
+https://www.polsatnews.pl/rss/swiat.xml "news" "~Polsat News – Świat"
+
+# --- YouTube bez YouTube'a (odkomentuj i wstaw ID kanału) ---
+# https://www.youtube.com/feeds/videos.xml?channel_id=UCxxxxxxxxxxxxxxxxxxxxxx "yt" "~Nazwa kanału"
