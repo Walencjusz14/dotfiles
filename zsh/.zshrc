@@ -234,3 +234,8 @@ fastfetch
 # ==========================================
 # End of configuration
 # ==========================================
+
+wyd() { echo "$(date +%F),$1,$2" >> ~/wydatki.csv; }
+wydsum() {
+  awk -F, -v m="$(date +%Y-%m)" '$1 ~ m {s[$3]+=$2} END {for (k in s) print s[k], k}' ~/wydatki.csv | sort -rn
+}
